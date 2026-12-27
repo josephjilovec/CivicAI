@@ -3,7 +3,7 @@ Data models for database tables
 """
 from sqlalchemy import Column, String, Integer, DateTime, Text, JSON, Float, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Uuid as UUID
 from datetime import datetime
 import uuid
 
@@ -18,7 +18,7 @@ class DataSource(Base):
     source_type = Column(String(50), nullable=False)  # foia, doj, court, police, budget
     source_url = Column(Text)
     source_id = Column(String(255))
-    metadata = Column(JSON)
+    record_metadata = Column("metadata", JSON)
     status = Column(String(50), default="pending")  # pending, processing, completed, failed
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -37,7 +37,7 @@ class Document(Base):
     title = Column(String(500))
     content = Column(Text)
     document_type = Column(String(100))  # report, docket, complaint, etc.
-    metadata = Column(JSON)
+    record_metadata = Column("metadata", JSON)
     extracted_entities = Column(JSON)  # Named entities extracted
     created_at = Column(DateTime, default=datetime.utcnow)
     
@@ -54,7 +54,7 @@ class Entity(Base):
     name = Column(String(255))
     identifier = Column(String(255))  # Badge number, ID, etc.
     jurisdiction = Column(String(100))
-    metadata = Column(JSON)
+    record_metadata = Column("metadata", JSON)
     integrity_score = Column(Float, default=0.0)
     risk_score = Column(Float, default=0.0)
     created_at = Column(DateTime, default=datetime.utcnow)

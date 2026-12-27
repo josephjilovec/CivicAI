@@ -29,140 +29,26 @@ class DataIngestionService:
         source_type: str,
         source_url: Optional[str] = None,
         source_id: Optional[str] = None,
-        metadata: Optional[Dict] = None
+        metadata: Optional[Dict] = None,
+        content: str = "",
+        title: str = "Public record"
     ) -> DataSource:
         """Create a data source record"""
         data_source = DataSource(
             source_type=source_type,
             source_url=source_url,
             source_id=source_id,
-            metadata=metadata or {},
-            status="pending"
+            record_metadata=metadata or {},
+            status="completed"
         )
+        if not content.strip():
+            raise ValueError("Provide record text; fetching external URLs is disabled.")
         self.db.add(data_source)
+        self.db.flush()
+        self.db.add(Document(data_source_id=data_source.id, title=title, content=content, document_type=source_type, record_metadata=metadata or {}))
         self.db.commit()
         self.db.refresh(data_source)
         return data_source
-    
-    async def process_ingestion(self, source_id: str):
-        """Process a data source ingestion"""
-        try:
-            source = self.db.query(DataSource).filter(DataSource.id == source_id).first()
-            if not source:
-                logger.error(f"Source {source_id} not found")
-                return
-            
-            source.status = "processing"
-            self.db.commit()
-            
-            # Fetch data based on source type
-            if source.source_type == "foia":
-                documents = await self._process_foia(source)
-            elif source.source_type == "doj":
-                documents = await self._process_doj(source)
-            elif source.source_type == "court":
-                documents = await self._process_court(source)
-            elif source.source_type == "police":
-                documents = await self._process_police(source)
-            elif source.source_type == "budget":
-                documents = await self._process_budget(source)
-            else:
-                documents = await self._process_generic(source)
-            
-            # Save documents
-            for doc_data in documents:
-                document = Document(
-                    data_source_id=source.id,
-                    title=doc_data.get("title"),
-                    content=doc_data.get("content"),
-                    document_type=doc_data.get("type"),
-                    metadata=doc_data.get("metadata", {})
-                )
-                self.db.add(document)
-            
-            source.status = "completed"
-            self.db.commit()
-            logger.info(f"Processed {len(documents)} documents from source {source_id}")
-            
-        except Exception as e:
-            logger.error(f"Error processing ingestion {source_id}: {e}")
-            source.status = "failed"
-            self.db.commit()
-    
-    async def _process_foia(self, source: DataSource) -> List[Dict]:
-        """Process FOIA request"""
-        # Implementation for FOIA processing
-        return []
-    
-    async def _process_doj(self, source: DataSource) -> List[Dict]:
-        """Process DOJ reports"""
-        documents = []
-        if source.source_url:
-            async with httpx.AsyncClient() as client:
-                try:
-                    response = await client.get(source.source_url)
-                    if response.status_code == 200:
-                        parsed = await self.parser.parse(response.text, source_type="doj")
-                        documents.extend(parsed)
-                except Exception as e:
-                    logger.error(f"Error fetching DOJ data: {e}")
-        return documents
-    
-    async def _process_court(self, source: DataSource) -> List[Dict]:
-        """Process court data"""
-        documents = []
-        if source.source_url:
-            async with httpx.AsyncClient() as client:
-                try:
-                    response = await client.get(source.source_url)
-                    if response.status_code == 200:
-                        parsed = await self.parser.parse(response.text, source_type="court")
-                        documents.extend(parsed)
-                except Exception as e:
-                    logger.error(f"Error fetching court data: {e}")
-        return documents
-    
-    async def _process_police(self, source: DataSource) -> List[Dict]:
-        """Process police reports"""
-        documents = []
-        if source.source_url:
-            async with httpx.AsyncClient() as client:
-                try:
-                    response = await client.get(source.source_url)
-                    if response.status_code == 200:
-                        parsed = await self.parser.parse(response.text, source_type="police")
-                        documents.extend(parsed)
-                except Exception as e:
-                    logger.error(f"Error fetching police data: {e}")
-        return documents
-    
-    async def _process_budget(self, source: DataSource) -> List[Dict]:
-        """Process budget data"""
-        documents = []
-        if source.source_url:
-            async with httpx.AsyncClient() as client:
-                try:
-                    response = await client.get(source.source_url)
-                    if response.status_code == 200:
-                        parsed = await self.parser.parse(response.text, source_type="budget")
-                        documents.extend(parsed)
-                except Exception as e:
-                    logger.error(f"Error fetching budget data: {e}")
-        return documents
-    
-    async def _process_generic(self, source: DataSource) -> List[Dict]:
-        """Process generic data source"""
-        documents = []
-        if source.source_url:
-            async with httpx.AsyncClient() as client:
-                try:
-                    response = await client.get(source.source_url)
-                    if response.status_code == 200:
-                        parsed = await self.parser.parse(response.text)
-                        documents.extend(parsed)
-                except Exception as e:
-                    logger.error(f"Error fetching generic data: {e}")
-        return documents
     
     async def list_sources(
         self,
@@ -198,7 +84,7 @@ class DataIngestionService:
             "source_type": source.source_type,
             "source_url": source.source_url,
             "source_id": source.source_id,
-            "metadata": source.metadata,
+            "metadata": source.record_metadata,
             "status": source.status,
             "created_at": source.created_at.isoformat(),
             "updated_at": source.updated_at.isoformat()

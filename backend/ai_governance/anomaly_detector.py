@@ -50,7 +50,7 @@ class AnomalyDetector:
         # Extract numerical features
         features = []
         for doc in documents:
-            metadata = getattr(doc, 'metadata', {}) or {}
+            metadata = getattr(doc, 'record_metadata', {}) or {}
             # Extract relevant numerical features
             feature_vector = [
                 metadata.get('value', 0),
@@ -89,7 +89,7 @@ class AnomalyDetector:
         entity_activities = defaultdict(list)
         
         for doc in documents:
-            metadata = getattr(doc, 'metadata', {}) or {}
+            metadata = getattr(doc, 'record_metadata', {}) or {}
             entity_id = metadata.get('entity_id')
             if entity_id:
                 entity_activities[entity_id].append(doc)

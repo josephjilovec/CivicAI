@@ -1,203 +1,73 @@
-# CivicAI — An Open-Source AI Transparency System for Public Oversight
+# CivicAI
 
-## Mission
+An experimental open-source public-records analysis and transparency toolkit. It can store user-supplied public records, run keyword/pattern, statistical, anomaly and NLP heuristics, and display database-backed dashboard data.
 
-CivicAI is an independent, open-source transparency engine built for civilians, journalists, researchers, and advocacy groups. It analyzes public data to identify patterns, anomalies, and systemic risks in law-enforcement behavior, prosecutorial outcomes, public budgets, complaint trends, and judicial record patterns.
+**Results are research leads, not evidence of wrongdoing or reliable measures of an individual's integrity.** No live agency integration, automated FOIA submission, or validated enforcement system is provided.
 
-## Core Principles
+## Quick start (no external services or API keys)
 
-### Integrity-First System
-All analysis must be factual, explainable, and grounded in data.
+Install Git, Python 3.12 and Node.js 22 or newer LTS.
 
-### Allowed Data Sources
-- FOIA-released datasets
-- DOJ reports and investigations
-- Public court datasets and dockets
-- Public police department reports
-- Budget data and annual audits
-- Complaint statistics
-- Publicly available arrest data
-- Academic research papers
-- News archives
-- Policy reports
-- Body camera footage (when publicly available)
-- Public disciplinary logs
-- Internal affairs records (when released)
+```sh
+git clone https://github.com/josephjilovec/CivicAI.git
+cd CivicAI/backend
+python -m venv .venv
+```
 
-### Open-Source & Civilian-Controlled
-This system exists as civic infrastructure, fully transparent and auditable.
+Activate the virtual environment: PowerShell `.venv\Scripts\Activate.ps1`; macOS/Linux `source .venv/bin/activate`.
 
-### Autonomous Operation
-The system operates independently, continuously ingesting data, analyzing patterns, and generating reports.
+```sh
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
 
-## System Architecture
+SQLite data/civicai.db is initialized automatically in the backend directory. Verify http://localhost:8000/health, then open http://localhost:8000/docs.
 
-### 1. Public Record Intake System
-Automatically ingests and processes:
-- DOJ investigations
-- Public court datasets
-- Police department reports
-- Budget data
-- Annual audits
-- Complaint statistics
-- Research papers
+In another terminal from the cloned repository:
 
-### 2. NLP + Pattern Detection Engine
-Uses advanced NLP to:
-- Detect repeated wording in reports
-- Find systemic mismatches
-- Identify inconsistent narratives
-- Extract common misconduct patterns
-- Perform anomaly detection in statistical trends
-
-### 3. Statistical Integrity System
-Evaluates:
-- Disparities in outcomes
-- Anomaly trends
-- Time-series spikes
-- Budget misuse patterns
-- Complaint outcome patterns
-- Dismissal vs conviction ratios
-- Data discrepancies across jurisdictions
-
-### 4. Transparency Dashboard
-Web application showing:
-- Misconduct risk indicators
-- Trend lines
-- Integrity scores
-- Anomaly flags
-- Statistical breakdowns
-- Documentation & methodology
-
-### 5. Recursive AI Governance System
-Multi-layered oversight architecture:
-- **InstitutionalAI**: Monitors institutional AI systems
-- **PrivateAI**: Monitors private AI systems
-- **TransparencyAI**: Logs all AI actions in immutable ledger
-- **AuditorAI**: Monitors TransparencyAI for integrity
-- **CitizenInterface**: Dashboard for citizen oversight
-- **OversightCouncil**: Rotating human + AI oversight group
-- **EnforcementMechanism**: Automated actions for detected abuse
-
-### 6. Audit Log & Reporting Engine
-Automatically generates:
-- Weekly reports
-- Systemic-risk summaries
-- Explanations for flags
-- Public-data citations
-
-## Tech Stack
-
-### Backend
-- Python 3.11+
-- FastAPI
-- Pandas / Polars
-- Scikit-learn & anomaly detection libraries
-- HuggingFace transformers (local models)
-- PostgreSQL
-- Vector DB (Chroma/FAISS)
-
-### Frontend
-- Next.js 14+
-- React
-- Tailwind CSS
-- TypeScript
-
-### Infrastructure
-- Docker containers
-- Automatic ingestion cron jobs
-- Local inference for privacy
-
-## Quick Start
-
-### Prerequisites
-- Python 3.11+
-- Node.js 18+
-- PostgreSQL 14+
-- Docker (optional)
-
-### Installation
-
-```bash
-# Clone the repository
-cd CivicAI
-
-# Backend setup
-cd backend
-pip install -r requirements.txt
-
-# Frontend setup
-cd ../frontend
-npm install
-
-# Database setup
-cd ../scripts
-python setup_database.py
-
-# Run backend
-cd ../backend
-uvicorn main:app --reload
-
-# Run frontend (in separate terminal)
+```sh
 cd frontend
+npm install
 npm run dev
 ```
 
-## Project Structure
+Open http://localhost:3000. The dashboard begins empty; it does not invent data when an API fails.
 
-```
-CivicAI/
-├── backend/              # FastAPI backend
-│   ├── api/             # API routes
-│   ├── core/            # Core business logic
-│   ├── models/          # Data models
-│   ├── services/        # Service layer
-│   ├── ai_governance/   # Recursive AI governance system
-│   └── data_ingestion/  # Data intake pipelines
-├── frontend/            # Next.js frontend
-│   ├── app/             # Next.js app directory
-│   ├── components/      # React components
-│   └── lib/             # Utilities
-├── data/                # Data storage
-├── models/              # ML models
-├── docs/                # Documentation
-├── scripts/             # Utility scripts
-└── tests/               # Test suite
+## Analyze a record
+
+In the API docs, expand POST /api/v1/data/ingest, click Try it out, and submit this **synthetic** example:
+
+```json
+{
+  "source_type": "budget",
+  "title": "Synthetic maintenance report",
+  "source_id": "example-001",
+  "content": "Public maintenance budget: 100 dollars. Maintenance budget: 100 dollars.",
+  "metadata": {"synthetic": true, "value": 100}
+}
 ```
 
-## Features
+Copy the returned ingestion_id. In POST /api/v1/analysis/run, submit:
 
-### Data Ingestion
-- Automated FOIA request generation
-- Public dataset scraping
-- Report parsing and normalization
-- Data validation and cleaning
+```json
+{
+  "data_source_ids": ["PASTE_THE_INGESTION_ID_HERE"],
+  "analysis_type": "pattern",
+  "parameters": {}
+}
+```
 
-### Analysis
-- NLP-based pattern detection
-- Statistical anomaly detection
-- Time-series analysis
-- Comparative analysis across jurisdictions
+Replace pattern with nlp, statistical or anomaly to try other supported modes. Results are returned in the response; the dashboard displays existing database records, not automatically generated person-level integrity scores. Store original public-source references in source_url or source_id; remote fetching is disabled by design, so download and review public documents yourself and paste relevant text. Do not submit sensitive personal data. The FOIA endpoint creates a draft only; it does not contact an agency.
 
-### Governance
-- Immutable audit logging
-- Recursive oversight mechanisms
-- Citizen reporting interface
-- Automated enforcement rules
+## Test
 
-## Contributing
+From backend with the virtual environment activated, run `python -m pytest tests -q`. This uses an isolated in-memory SQLite database and checks ingestion, all four analysis modes, dashboard and validation. From frontend, `npm run build` verifies the production build.
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+## Optional configuration
 
-## License
+Set DATABASE_URL in backend/.env for your own PostgreSQL instance and install the PostgreSQL driver using pip. The optional requirements file also lists sentence-transformers for local cached embeddings (disabled by default); set ENABLE_EMBEDDINGS=true only after installing and obtaining the model locally. These optional configurations are not verified by the SQLite tests. Change the frontend API origin with NEXT_PUBLIC_API_URL in frontend/.env.local.
 
-This project is licensed under the MIT License - see [LICENSE](LICENSE) for details.
+The application is intended for local exploration. It lacks production authentication, access controls, independently validated scoring, and evidentiary audit guarantees. Do not expose it publicly or use automated flags to make decisions about individuals. Other historical project reports may describe aspirations rather than working features.
 
-## Disclaimer
-
-CivicAI is designed for legal, ethical analysis of publicly available data. All analysis is based on factual, verifiable sources. The system does not engage in surveillance, harassment, or any illegal activities.
-
-## Contact
-
-For questions or concerns, please open an issue on GitHub.
-
+MIT license.

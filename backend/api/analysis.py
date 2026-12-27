@@ -4,7 +4,9 @@ Analysis and pattern detection endpoints
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from uuid import UUID
+from typing import Literal
 from datetime import datetime
 
 from core.database import get_db
@@ -15,8 +17,8 @@ router = APIRouter()
 
 class AnalysisRequest(BaseModel):
     """Request model for analysis"""
-    data_source_ids: List[str]
-    analysis_type: str  # pattern, anomaly, statistical, nlp
+    data_source_ids: List[UUID] = Field(min_length=1, max_length=100)
+    analysis_type: Literal["pattern", "anomaly", "statistical", "nlp"]
     parameters: Optional[dict] = None
 
 
@@ -48,14 +50,14 @@ async def run_analysis(
             results=analysis.results,
             created_at=analysis.created_at
         )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 
 @router.get("/patterns")
 async def get_patterns(
     entity_type: Optional[str] = None,  # officer, judge, prosecutor, agency
-    entity_id: Optional[str] = None,
+    entity_id: Optional[UUID] = None,
     limit: int = 100,
     db: Session = Depends(get_db)
 ):
@@ -104,7 +106,7 @@ async def get_statistics(
 @router.get("/integrity-scores")
 async def get_integrity_scores(
     entity_type: str,
-    entity_id: Optional[str] = None,
+    entity_id: Optional[UUID] = None,
     db: Session = Depends(get_db)
 ):
     """Get integrity scores for entities"""

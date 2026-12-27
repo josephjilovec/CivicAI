@@ -3,7 +3,7 @@ AI Governance models
 """
 from sqlalchemy import Column, String, Integer, DateTime, Text, JSON, Float, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Uuid as UUID
 from datetime import datetime
 import uuid
 
@@ -19,7 +19,7 @@ class AISystem(Base):
     system_type = Column(String(50))  # institutional, private, transparency, auditor
     description = Column(Text)
     status = Column(String(50), default="active")  # active, suspended, monitoring
-    metadata = Column(JSON)
+    record_metadata = Column("metadata", JSON)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -57,7 +57,7 @@ class OversightCouncil(Base):
     selected_at = Column(DateTime, default=datetime.utcnow)
     rotation_date = Column(DateTime)  # When this member should be rotated
     is_active = Column(Boolean, default=True)
-    metadata = Column(JSON)
+    record_metadata = Column("metadata", JSON)
 
 
 class CitizenReport(Base):

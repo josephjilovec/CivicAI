@@ -164,8 +164,7 @@ class GovernanceService:
         self.db.commit()
         self.db.refresh(report)
         
-        # Check if this should be flagged
-        await self._evaluate_report_for_flagging(report)
+        # Store allegations for local manual review; do not automatically score or flag people.
         
         return {
             "id": str(report.id),

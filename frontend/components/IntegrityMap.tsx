@@ -11,16 +11,20 @@ interface JurisdictionData {
 export default function IntegrityMap() {
   const [mapData, setMapData] = useState<Record<string, JurisdictionData>>({})
 
+  const [failed, setFailed] = useState(false)
+
   useEffect(() => {
     fetchIntegrityMap()
   }, [])
 
   const fetchIntegrityMap = async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/v1/dashboard/integrity-map')
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/dashboard/integrity-map`)
+      if (!response.ok) throw new Error("API unavailable")
       const data = await response.json()
       setMapData(data.jurisdictions || {})
     } catch (error) {
+      setFailed(true)
       console.error('Error fetching integrity map:', error)
     }
   }
@@ -34,6 +38,7 @@ export default function IntegrityMap() {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <h2 className="text-xl font-semibold mb-4">Integrity by Jurisdiction</h2>
+      {failed && <p role="alert">Data unavailable: check the API connection.</p>}
       <div className="space-y-3">
         {Object.keys(mapData).length === 0 ? (
           <p className="text-gray-500 text-center py-4">No jurisdiction data available</p>

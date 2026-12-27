@@ -12,12 +12,15 @@ export default function CitizenPortal() {
     anonymous: true,
   })
   const [submitted, setSubmitted] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFailed(false)
+    setSubmitted(false)
     
     try {
-      const response = await fetch('http://localhost:8000/api/v1/governance/citizen-report', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/governance/citizen-report`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -25,6 +28,7 @@ export default function CitizenPortal() {
         body: JSON.stringify(formData),
       })
       
+      if (!response.ok) throw new Error("Unable to save")
       if (response.ok) {
         setSubmitted(true)
         setFormData({
@@ -37,6 +41,7 @@ export default function CitizenPortal() {
       }
     } catch (error) {
       console.error('Error submitting report:', error)
+      setFailed(true)
     }
   }
 
@@ -47,9 +52,11 @@ export default function CitizenPortal() {
         <div className="max-w-2xl mx-auto">
           <h1 className="text-3xl font-bold mb-6">Citizen Reporting Portal</h1>
           
+          <p className="mb-4 text-sm text-gray-600">Local research record only. Do not enter private or sensitive information. The anonymous checkbox is not an anonymity guarantee.</p>
+          {failed && <p role="alert">Could not save report. Check the API connection.</p>}
           {submitted ? (
             <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-              Report submitted successfully! Your report has been logged and will be reviewed.
+              Report saved in the local database. It has not been sent to an agency or verified.
             </div>
           ) : null}
 

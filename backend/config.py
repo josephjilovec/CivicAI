@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL",
-        "postgresql://postgres:postgres@localhost:5432/civicai"
+        "sqlite:///./data/civicai.db"
     )
     
     # API
@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     # ML Models
     MODEL_CACHE_DIR: str = os.getenv("MODEL_CACHE_DIR", "./models/cache")
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    ENABLE_EMBEDDINGS: bool = False
     USE_GPU: bool = os.getenv("USE_GPU", "false").lower() == "true"
     
     # Vector DB
@@ -60,6 +61,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
 
 
 settings = Settings()
