@@ -37,6 +37,8 @@ class AnalysisService:
             DataSource.id.in_(data_source_ids)
         ).all()
         
+        if len(sources) != len(set(data_source_ids)):
+            raise ValueError("One or more source IDs not found")
         # Create analysis record
         analysis = Analysis(
             data_source_id=sources[0].id if sources else None,
@@ -68,7 +70,7 @@ class AnalysisService:
             else:
                 raise ValueError(f"Unknown analysis type: {analysis_type}")
             
-            analysis.results = results
+            analysis.results = {**results, "qualification": "Exploratory heuristic results; not evidence of misconduct. Validate source quality and context."}
             analysis.status = "completed"
             analysis.completed_at = datetime.utcnow()
             self.db.commit()

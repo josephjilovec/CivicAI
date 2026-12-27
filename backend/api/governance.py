@@ -107,14 +107,5 @@ async def trigger_enforcement(
     action: str,
     db: Session = Depends(get_db)
 ):
-    """Trigger enforcement mechanism for an incident"""
-    service = GovernanceService(db)
-    try:
-        result = await service.trigger_enforcement(
-            incident_id=incident_id,
-            action=action
-        )
-        return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
+    """No real enforcement capability is implemented."""
+    raise HTTPException(status_code=501, detail="Automatic enforcement is not implemented. Review evidence manually.")

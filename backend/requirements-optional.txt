@@ -1,0 +1,3 @@
+# Install only for PostgreSQL or optional local embedding support.
+psycopg2-binary>=2.9,<3
+sentence-transformers>=3,<6

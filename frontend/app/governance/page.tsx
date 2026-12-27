@@ -30,8 +30,8 @@ export default function GovernancePage() {
   const fetchData = async () => {
     try {
       const [logsRes, systemsRes] = await Promise.all([
-        fetch('http://localhost:8000/api/v1/governance/audit-logs?limit=50'),
-        fetch('http://localhost:8000/api/v1/governance/ai-systems'),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/governance/audit-logs?limit=50`),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/governance/ai-systems`),
       ])
 
       const logs = await logsRes.json()

@@ -43,7 +43,7 @@ class StatisticalAnalyzer:
         outcomes_by_jurisdiction = defaultdict(lambda: {"positive": 0, "negative": 0})
         
         for doc in documents:
-            metadata = getattr(doc, 'metadata', {}) or {}
+            metadata = getattr(doc, 'record_metadata', {}) or {}
             jurisdiction = metadata.get('jurisdiction', 'unknown')
             outcome = metadata.get('outcome', 'unknown')
             
@@ -103,7 +103,7 @@ class StatisticalAnalyzer:
         outcomes = defaultdict(int)
         
         for doc in documents:
-            metadata = getattr(doc, 'metadata', {}) or {}
+            metadata = getattr(doc, 'record_metadata', {}) or {}
             outcome = metadata.get('outcome', 'unknown')
             outcomes[outcome] += 1
         
@@ -127,7 +127,7 @@ class StatisticalAnalyzer:
         budget_items = []
         
         for doc in documents:
-            metadata = getattr(doc, 'metadata', {}) or {}
+            metadata = getattr(doc, 'record_metadata', {}) or {}
             if 'budget' in metadata:
                 budget_items.append(metadata['budget'])
         

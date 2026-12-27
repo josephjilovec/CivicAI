@@ -11,6 +11,7 @@ import Navigation from '@/components/Navigation'
 export default function Home() {
   const [overview, setOverview] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState("")
 
   useEffect(() => {
     fetchOverview()
@@ -18,11 +19,13 @@ export default function Home() {
 
   const fetchOverview = async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/v1/dashboard/overview')
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/dashboard/overview`)
+      if (!response.ok) throw new Error("API failed")
       const data = await response.json()
       setOverview(data)
     } catch (error) {
       console.error('Error fetching overview:', error)
+      setErrorMessage('API unavailable. Start the CivicAI backend and refresh.')
     } finally {
       setLoading(false)
     }
@@ -41,7 +44,8 @@ export default function Home() {
           </p>
         </div>
 
-        {loading ? (
+        <p className="mb-4 text-sm text-gray-600">Exploratory indicators only; scores are not validated findings of wrongdoing.</p>
+        {errorMessage ? <p role="alert">{errorMessage}</p> : loading ? (
           <div className="flex justify-center items-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
           </div>

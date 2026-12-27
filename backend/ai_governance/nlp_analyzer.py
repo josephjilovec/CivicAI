@@ -3,7 +3,7 @@ NLP Analyzer for pattern detection and text analysis
 """
 from typing import List, Dict, Optional
 import logging
-from sentence_transformers import SentenceTransformer
+from config import settings
 import numpy as np
 from collections import Counter
 import re
@@ -22,13 +22,14 @@ class NLPAnalyzer:
     
     def __init__(self):
         self.model = None
-        self._load_model()
+
     
     def _load_model(self):
         """Load NLP model"""
         try:
             # Use lightweight model for embeddings
-            self.model = SentenceTransformer('all-MiniLM-L6-v2')
+            from sentence_transformers import SentenceTransformer
+            self.model = SentenceTransformer(settings.EMBEDDING_MODEL, local_files_only=True)
             logger.info("NLP model loaded")
         except Exception as e:
             logger.error(f"Error loading NLP model: {e}")
@@ -175,8 +176,18 @@ class NLPAnalyzer:
     
     async def compare_documents(self, doc1: str, doc2: str) -> Dict:
         """Compare two documents for similarity and inconsistencies"""
-        if not self.model:
-            return {"error": "Model not loaded"}
+        if not settings.ENABLE_EMBEDDINGS:
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            try:
+                matrix = TfidfVectorizer().fit_transform([doc1, doc2])
+                similarity = float((matrix[0] @ matrix[1].T).toarray()[0, 0])
+            except ValueError:
+                similarity = 0.0
+            return {"similarity": similarity, "similarity_percent": similarity * 100, "method": "tfidf"}
+        if self.model is None:
+            self._load_model()
+        if self.model is None:
+            return {"error": "Optional embedding model not available locally"}
         
         # Generate embeddings
         embeddings = self.model.encode([doc1, doc2])

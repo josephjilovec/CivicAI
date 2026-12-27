@@ -33,9 +33,9 @@ class FOIAHandler:
         request_data = {
             "agency": agency,
             "description": description,
-            "status": "submitted",
-            "request_id": f"FOIA-{agency}-{hash(description) % 10000}",
-            "submitted_at": "2024-01-01T00:00:00Z"
+            "status": "draft_not_submitted",
+            "request_id": None,
+            "submitted_at": None
         }
         
         logger.info(f"FOIA request created for {agency}")

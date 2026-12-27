@@ -43,7 +43,7 @@ export default function DashboardOverview({ data }: { data: OverviewData | null 
         <div
           key={index}
           className="bg-white rounded-lg shadow p-6 border-l-4"
-          style={{ borderLeftColor: stat.color.replace('bg-', '') }}
+          
         >
           <div className="text-sm font-medium text-gray-600 mb-1">
             {stat.label}

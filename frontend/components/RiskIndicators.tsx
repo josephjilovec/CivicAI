@@ -14,16 +14,20 @@ interface RiskIndicator {
 export default function RiskIndicators() {
   const [indicators, setIndicators] = useState<RiskIndicator[]>([])
 
+  const [failed, setFailed] = useState(false)
+
   useEffect(() => {
     fetchIndicators()
   }, [])
 
   const fetchIndicators = async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/v1/dashboard/risk-indicators?threshold=0.7&limit=10')
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/dashboard/risk-indicators?threshold=0.7&limit=10`)
+      if (!response.ok) throw new Error("API unavailable")
       const data = await response.json()
       setIndicators(data || [])
     } catch (error) {
+      setFailed(true)
       console.error('Error fetching risk indicators:', error)
     }
   }
@@ -37,6 +41,7 @@ export default function RiskIndicators() {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <h2 className="text-xl font-semibold mb-4">High-Risk Entities</h2>
+      {failed && <p role="alert">Data unavailable: check the API connection.</p>}
       <div className="space-y-3">
         {indicators.length === 0 ? (
           <p className="text-gray-500 text-center py-4">No high-risk entities found</p>
