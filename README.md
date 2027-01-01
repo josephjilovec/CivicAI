@@ -60,6 +60,15 @@ Copy the returned ingestion_id. In POST /api/v1/analysis/run, submit:
 
 Replace pattern with nlp, statistical or anomaly to try other supported modes. Results are returned in the response; the dashboard displays existing database records, not automatically generated person-level integrity scores. Store original public-source references in source_url or source_id; remote fetching is disabled by design, so download and review public documents yourself and paste relevant text. Do not submit sensitive personal data. The FOIA endpoint creates a draft only; it does not contact an agency.
 
+## Capture evidence before analysis
+
+The separate local evidence workflow stores user-supplied public-record text as
+append-only revisions, hashes the exact content and provenance manifests, provides
+a change diff, and records human review notes tied to exact cited lines. It does
+not fetch sources, authenticate documents, contact agencies, or infer misconduct.
+See [the evidence workflow](docs/EVIDENCE_WORKFLOW.md) for API examples, an
+isolated synthetic report, and explicit integrity limitations.
+
 ## Test
 
 From backend with the virtual environment activated, run `python -m pytest tests -q`. This uses an isolated in-memory SQLite database and checks ingestion, all four analysis modes, dashboard and validation. From frontend, `npm run build` verifies the production build.

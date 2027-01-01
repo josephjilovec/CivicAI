@@ -12,6 +12,11 @@ jobs:
         working-directory: backend
       - run: python -m pytest tests -q
         working-directory: backend
+      - name: Validate isolated synthetic evidence report
+        run: |
+          python -m examples.evidence_demo > synthetic-evidence-report.json
+          python -c 'import json; r = json.load(open("synthetic-evidence-report.json")); assert r["report"]["integrity"] == "local_hash_chain_verified"; assert len(r["report"]["snapshots"]) == 2; assert r["comparison"]["content_changed"]'
+        working-directory: backend
   frontend:
     runs-on: ubuntu-latest
     steps:
